@@ -1,0 +1,165 @@
+
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign Up</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body {
+  font-family: sans-serif;
+  background: linear-gradient(135deg, #0f1724, #1e293b);
+  color: #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  margin: 0;
+  position: relative;
+}
+
+/* logo top-left corner */
+.logo {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+}
+
+.logo img {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+}
+
+/* brand name center */
+.brand {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.brand h1 {
+  font-size: 28px;
+  font-weight: 800;
+  color: #60a5fa;
+  letter-spacing: 2px;
+}
+
+/* signup card */
+.card {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 30px;
+  border-radius: 12px;
+  width: 320px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
+  text-align: center;
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  border: none;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 6px;
+  background: #3b82f6;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover {
+  background: #2563eb;
+}
+
+p {
+  text-align: center;
+  font-size: 14px;
+  margin-top: 10px;
+}
+
+a {
+  color: #60a5fa;
+  text-decoration: none;
+}
+
+.error {
+  color: #f87171;
+  text-align: center;
+  font-size: 13px;
+  margin-top: 6px;
+}
+</style>
+</head>
+<body>
+
+   
+  <div class="logo">
+    <img src="Loogo.png" alt="Logo"> 
+  </div>
+
+   
+  <div class="brand">
+    <h1>PITCH CRAFT AI</h1>
+  </div>
+
+   
+  <div class="card">
+    <h2>Sign Up</h2>
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password">
+    <div class="error" id="error"></div>
+    <button id="signupBtn">Create Account</button>
+    <p>Already have an account? <a href="signin.html">Sign In</a></p>
+  </div>
+
+<script>
+const emailEl = document.getElementById('email');
+const passEl = document.getElementById('password');
+const errorEl = document.getElementById('error');
+const btn = document.getElementById('signupBtn');
+
+btn.addEventListener('click', () => {
+  const email = emailEl.value.trim();
+  const password = passEl.value.trim();
+  errorEl.textContent = '';
+
+  if (!email || !password) {
+    errorEl.textContent = 'Enter email and password.';
+    return;
+  }
+
+  const users = JSON.parse(localStorage.getItem('users') || '{}');
+
+  if (users[email]) {
+    errorEl.textContent = 'User already exists!';
+    return;
+  }
+
+  users[email] = { password };
+  localStorage.setItem('users', JSON.stringify(users));
+  alert('Signup successful! Please sign in.');
+  window.location.href = 'signin.html';
+});
+</script>
+<script src="app.js"></script>
+
+</body>
+</html> 
+
+

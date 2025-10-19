@@ -1,0 +1,629 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple AI Chat (Gemini)</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    /* Base styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f5f7fa;
+      color: #333;
+      line-height: 1.6;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+    /* Header styles */
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #e1e5eb;
+    }
+    
+    h1 {
+      color: #2c3e50;
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+    }
+    
+    .subtitle {
+      color: #7f8c8d;
+      font-size: 1.1rem;
+    }
+    
+    /* Chat container */
+    .chat-container {
+      background-color: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    
+    /* Input section */
+    .input-section {
+      padding: 25px;
+      background-color: #f8f9fa;
+      border-bottom: 1px solid #e1e5eb;
+    }
+    
+    .input-label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: 600;
+      color: #2c3e50;
+    }
+    
+    textarea {
+      width: 100%;
+      height: 120px;
+      padding: 15px;
+      border: 1px solid #dce1e6;
+      border-radius: 8px;
+      font-size: 16px;
+      resize: vertical;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      background-color: white;
+    }
+    
+    textarea:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+    }
+    
+    .button-container {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 15px;
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+    }
+    
+    button {
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 12px 24px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.3s, transform 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    button:hover {
+      background-color: #2980b9;
+      transform: translateY(-2px);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    button:disabled {
+      background-color: #bdc3c7;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .secondary-btn {
+      background-color: #7f8c8d;
+    }
+    
+    .secondary-btn:hover {
+      background-color: #6c7b7d;
+    }
+    
+    .success-btn {
+      background-color: #27ae60;
+    }
+    
+    .success-btn:hover {
+      background-color: #219653;
+    }
+    
+    /* Response section */
+    .response-section {
+      padding: 25px;
+    }
+    
+    .response-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 15px;
+    }
+    
+    .response-title-container {
+      display: flex;
+      align-items: center;
+    }
+    
+    .response-title {
+      font-size: 1.3rem;
+      color: #2c3e50;
+      font-weight: 600;
+    }
+    
+    .ai-badge {
+      background-color: #3498db;
+      color: white;
+      font-size: 0.8rem;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-left: 10px;
+    }
+    
+    .save-options {
+      display: flex;
+      gap: 10px;
+    }
+    
+    pre {
+      background-color: #f8f9fa;
+      border: 1px solid #e1e5eb;
+      border-radius: 8px;
+      padding: 20px;
+      white-space: pre-wrap;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      color: #2c3e50;
+      min-height: 100px;
+      transition: background-color 0.3s;
+    }
+    
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #7f8c8d;
+    }
+    
+    .loading::after {
+      content: "";
+      width: 20px;
+      height: 20px;
+      margin-left: 10px;
+      border: 2px solid #3498db;
+      border-radius: 50%;
+      border-top-color: transparent;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    
+    /* Chat history */
+    .history-section {
+      margin-top: 30px;
+    }
+    
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    
+    .history-title {
+      font-size: 1.3rem;
+      color: #2c3e50;
+      font-weight: 600;
+    }
+    
+    .history-list {
+      background-color: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    
+    .history-item {
+      padding: 15px;
+      border-bottom: 1px solid #e1e5eb;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    
+    .history-item:hover {
+      background-color: #f8f9fa;
+    }
+    
+    .history-item:last-child {
+      border-bottom: none;
+    }
+    
+    .history-prompt {
+      font-weight: 600;
+      color: #2c3e50;
+      margin-bottom: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .history-date {
+      font-size: 0.8rem;
+      color: #7f8c8d;
+    }
+    
+    /* Footer */
+    footer {
+      text-align: center;
+      color: #7f8c8d;
+      font-size: 0.9rem;
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px solid #e1e5eb;
+    }
+    
+    /* Responsive design */
+    @media (max-width: 600px) {
+      body {
+        padding: 15px;
+      }
+      
+      h1 {
+        font-size: 1.8rem;
+      }
+      
+      .input-section, .response-section {
+        padding: 20px;
+      }
+      
+      .button-container {
+        flex-direction: column;
+        gap: 10px;
+      }
+      
+      .action-buttons {
+        width: 100%;
+        justify-content: space-between;
+      }
+      
+      .response-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      
+      .save-options {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Pitch Craft AI</h1>
+    <p class="subtitle">Powered by Gemini API</p>
+  </header>
+  
+  <main>
+    <div class="chat-container">
+      <section class="input-section">
+        <label for="prompt" class="input-label">Your Prompt:</label>
+        <textarea 
+          id="prompt" 
+          placeholder="Describe your startup idea and we'll help you with a name, tagline, and pitch..."
+        ></textarea>
+        <div class="button-container">
+          <div class="action-buttons">
+            <button id="send-button" onclick="sendToAI()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2 21L23 12L2 3V10L17 12L2 14V21Z" fill="currentColor"/>
+              </svg>
+              Send to AI
+            </button>
+            <button id="clear-button" class="secondary-btn" onclick="clearChat()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M6 19C6 20.1 6.9 21 8 21H16C17.1 21 18 20.1 18 19V7H6V19ZM19 4H15.5L14.5 3H9.5L8.5 4H5V6H19V4Z" fill="currentColor"/>
+              </svg>
+              Clear
+            </button>
+          </div>
+        </div>
+      </section>
+      
+      <section class="response-section">
+        <div class="response-header">
+          <div class="response-title-container">
+            <h2 class="response-title">AI Response</h2>
+            <span class="ai-badge">Gemini</span>
+          </div>
+          <div class="save-options">
+            <button id="save-button" class="success-btn" onclick="saveChat()" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M17 3H5C3.89 3 3 3.9 3 5V19C3 20.1 3.89 21 5 21H19C20.1 21 21 20.1 21 19V7L17 3ZM12 19C10.34 19 9 17.66 9 16C9 14.34 10.34 13 12 13C13.66 13 15 14.34 15 16C15 17.66 13.66 19 12 19ZM15 9H5V5H15V9Z" fill="currentColor"/>
+              </svg>
+              Save Chat
+            </button>
+            <button id="pdf-button" class="secondary-btn" onclick="downloadPDF()" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M19 9H15V3H9V9H5L12 16L19 9ZM5 18V20H19V18H5Z" fill="currentColor"/>
+              </svg>
+              Download PDF
+            </button>
+          </div>
+        </div>
+        <pre id="response">Enter your startup idea above and click "Send to AI" to get a customized name, tagline, and pitch.</pre>
+      </section>
+    </div>
+    
+    <section class="history-section">
+      <div class="history-header">
+        <h2 class="history-title">Chat History</h2>
+        <button class="secondary-btn" onclick="clearHistory()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 19C6 20.1 6.9 21 8 21H16C17.1 21 18 20.1 18 19V7H6V19ZM19 4H15.5L14.5 3H9.5L8.5 4H5V6H19V4Z" fill="currentColor"/>
+          </svg>
+          Clear History
+        </button>
+      </div>
+      <div class="history-list" id="history-list">
+        <!-- History items will be added here dynamically -->
+      </div>
+    </section>
+  </main>
+  
+  <footer>
+    <p>Note: This is a demo interface. Please use your own API key for production.</p>
+  </footer>
+
+  <script>
+    // Initialize jsPDF
+    const { jsPDF } = window.jspdf;
+    
+    // Chat history array
+    let chatHistory = JSON.parse(localStorage.getItem('aiChatHistory')) || [];
+    
+    // DOM elements
+    const responseBox = document.getElementById('response');
+    const sendButton = document.getElementById('send-button');
+    const saveButton = document.getElementById('save-button');
+    const pdfButton = document.getElementById('pdf-button');
+    const historyList = document.getElementById('history-list');
+    
+    // Initialize the page
+    document.addEventListener('DOMContentLoaded', function() {
+      renderHistory();
+      updateSaveButtons();
+    });
+    
+    async function sendToAI() {
+      const prompt = document.getElementById("prompt").value.trim();
+      
+      if (!prompt) {
+        responseBox.textContent = "Please enter a prompt before sending.";
+        return;
+      }
+      
+      // Disable button and show loading state
+      sendButton.disabled = true;
+      sendButton.innerHTML = `
+        <div class="loading"></div>
+        Thinking...
+      `;
+      responseBox.textContent = "";
+      responseBox.classList.add("loading");
+      
+      // ⚠️ Replace with your valid Gemini API key:
+      const apiKey = "AIzaSyDn7-Zlz_BTRd-O4H8rmltywsJz6J66v6w";
+      
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              contents: [
+                { 
+                  parts: [ 
+                    {
+                      text: `You are an AI assistant specialized in helping entrepreneurs. 
+                      Based on the following startup idea, please provide:
+                      
+                      Startup Name: 
+                      Tagline: 
+                      Pitch: 
+                      
+                      Idea: ${prompt}`
+                    }
+                  ] 
+                }
+              ]
+            })
+          }
+        );
+
+        const data = await res.json();
+        console.log(data);
+
+        // Safely extract text
+        const text =
+          data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+          "No response from API. Please check your API key and try again.";
+
+        responseBox.textContent = text;
+        
+        // Enable save buttons
+        saveButton.disabled = false;
+        pdfButton.disabled = false;
+
+      } catch (err) {
+        responseBox.textContent = "Error: " + err.message;
+      } finally {
+        // Re-enable button and remove loading state
+        sendButton.disabled = false;
+        sendButton.innerHTML = `
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2 21L23 12L2 3V10L17 12L2 14V21Z" fill="currentColor"/>
+          </svg>
+          Send to AI
+        `;
+        responseBox.classList.remove("loading");
+      }
+    }
+    
+    // Save current chat to history
+    function saveChat() {
+      const prompt = document.getElementById("prompt").value.trim();
+      const response = responseBox.textContent;
+      
+      if (!prompt || !response || response === "Enter your startup idea above and click \"Send to AI\" to get a customized name, tagline, and pitch.") {
+        alert("No chat to save. Please generate a response first.");
+        return;
+      }
+      
+      const chatItem = {
+        id: Date.now(),
+        prompt: prompt,
+        response: response,
+        date: new Date().toLocaleString()
+      };
+      
+      chatHistory.unshift(chatItem);
+      localStorage.setItem('aiChatHistory', JSON.stringify(chatHistory));
+      renderHistory();
+      
+      alert("Chat saved successfully!");
+    }
+    
+    // Download chat as PDF
+    function downloadPDF() {
+      const prompt = document.getElementById("prompt").value.trim();
+      const response = responseBox.textContent;
+      
+      if (!prompt || !response || response === "Enter your startup idea above and click \"Send to AI\" to get a customized name, tagline, and pitch.") {
+        alert("No chat to download. Please generate a response first.");
+        return;
+      }
+      
+      const doc = new jsPDF();
+      
+      // Add title
+      doc.setFontSize(20);
+      doc.setTextColor(52, 152, 219);
+      doc.text("AI Chat Response", 20, 20);
+      
+      // Add prompt
+      doc.setFontSize(14);
+      doc.setTextColor(0, 0, 0);
+      doc.text("Your Prompt:", 20, 40);
+      doc.setFontSize(12);
+      const promptLines = doc.splitTextToSize(prompt, 170);
+      doc.text(promptLines, 20, 50);
+      
+      // Add response
+      doc.setFontSize(14);
+      doc.text("AI Response:", 20, 50 + (promptLines.length * 7));
+      doc.setFontSize(12);
+      const responseLines = doc.splitTextToSize(response, 170);
+      doc.text(responseLines, 20, 60 + (promptLines.length * 7));
+      
+      // Add timestamp
+      doc.setFontSize(10);
+      doc.setTextColor(127, 140, 141);
+      doc.text(`Generated on: ${new Date().toLocaleString()}`, 20, 280);
+      
+      // Save the PDF
+      doc.save(`AI-Chat-${new Date().toISOString().slice(0, 10)}.pdf`);
+    }
+    
+    // Clear current chat
+    function clearChat() {
+      document.getElementById("prompt").value = "";
+      responseBox.textContent = "Enter your startup idea above and click \"Send to AI\" to get a customized name, tagline, and pitch.";
+      saveButton.disabled = true;
+      pdfButton.disabled = true;
+    }
+    
+    // Render chat history
+    function renderHistory() {
+      if (chatHistory.length === 0) {
+        historyList.innerHTML = '<div class="history-item"><div class="history-prompt">No saved chats yet</div></div>';
+        return;
+      }
+      
+      historyList.innerHTML = chatHistory.map(item => `
+        <div class="history-item" onclick="loadChat(${item.id})">
+          <div class="history-prompt">${item.prompt}</div>
+          <div class="history-date">${item.date}</div>
+        </div>
+      `).join('');
+    }
+    
+    // Load a chat from history
+    function loadChat(id) {
+      const chatItem = chatHistory.find(item => item.id === id);
+      if (chatItem) {
+        document.getElementById("prompt").value = chatItem.prompt;
+        responseBox.textContent = chatItem.response;
+        saveButton.disabled = false;
+        pdfButton.disabled = false;
+        
+        // Scroll to top
+        window.scrollTo(0, 0);
+      }
+    }
+    
+    // Clear all history
+    function clearHistory() {
+      if (confirm("Are you sure you want to clear all chat history? This action cannot be undone.")) {
+        chatHistory = [];
+        localStorage.removeItem('aiChatHistory');
+        renderHistory();
+      }
+    }
+    
+    // Update save buttons state
+    function updateSaveButtons() {
+      const response = responseBox.textContent;
+      const hasValidResponse = response && response !== "Enter your startup idea above and click \"Send to AI\" to get a customized name, tagline, and pitch.";
+      
+      saveButton.disabled = !hasValidResponse;
+      pdfButton.disabled = !hasValidResponse;
+    }
+    
+    // Allow sending with Enter key (Ctrl+Enter for new lines)
+    document.getElementById("prompt").addEventListener("keydown", function(e) {
+      if (e.key === "Enter" && e.ctrlKey) {
+        // Allow new line
+        return;
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        sendToAI();
+      }
+    });
+  </script>
+</body>
+</html>
